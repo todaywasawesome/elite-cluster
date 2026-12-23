@@ -29,7 +29,9 @@ openclaw:
       main:
         # @schema type:integer;minimum:1;maximum:1;default:1
         # -- Number of replicas (must be 1, OpenClaw doesn't support horizontal scaling)
-        replicas: 1
+        # Scaled to 0 while unused (2026-12-23). Set back to 1 to bring it back; the
+        # openclaw Application skips the chart schema check, which only allows 1.
+        replicas: 0
         # @schema type:string;enum:[Recreate, RollingUpdate];default:Recreate
         # -- Deployment strategy
         strategy: Recreate

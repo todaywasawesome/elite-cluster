@@ -13,6 +13,9 @@ spec:
     repoURL: 'https://github.com/todaywasawesome/elite-cluster'
     targetRevision: HEAD
     path: user/manifests/openclaw/elite-cluster
+    helm:
+      # The chart schema allows only replicas: 1; values.yaml sets 0 while unused.
+      skipSchemaValidation: true
   syncPolicy:
     automated: {}
     syncOptions:
