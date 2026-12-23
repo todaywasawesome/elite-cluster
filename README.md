@@ -84,6 +84,32 @@ Trade-off: any node can serve any image it holds without the pull secret. Pin im
 
 Bootstrapped with argocd-autopilot from `bootstrap/` (`bootstrap/root.yaml`). Argo then installs everything under `user/apps/elite-cluster/`.
 
+Secrets that have to exist before Argo and External Secrets can do the rest. These are the
+only secrets made by hand; everything else comes from git or from 1Password through
+External Secrets (ClusterSecretStore `k8s`, vault `elite-cluster`).
+
+| Secret | Namespace | What |
+|---|---|---|
+| `autopilot-secret` | argocd | GitHub user and token for argocd-autopilot (`git_username`, `git_token`) |
+| `op-credentials` | external-secrets | 1Password Connect server credentials (`1password-credentials.json`) |
+| `onepassword-connect-token` | external-secrets | Connect API token (`token`) that External Secrets uses |
+
+## Apps
+
+Each app is one minimal Application in `user/apps/elite-cluster/<app>.yaml` that points at
+`user/manifests/<app>/elite-cluster/`. That folder holds plain manifests, a Kustomization,
+or an umbrella chart (`Chart.yaml` that depends on the upstream chart, plus `values.yaml`).
+Every Application has the same shape: project `elite-cluster`, the resources finalizer,
+automated sync with prune and selfHeal, `CreateNamespace=true` and `ServerSideApply=true`.
+Copy an existing one to add an app.
+
+Volumes that hold data Argo must never delete (the NFS media shares, the *arr config
+volumes) carry `argocd.argoproj.io/sync-options: Prune=false,Delete=false`.
+
+Apps that aren't in use live in `user/apps/notdeployed/`, which Argo doesn't watch. Their
+manifests stay in `user/manifests/`. Moving an Application file there deletes the app and
+everything it created, PVCs included; moving it back reinstalls it.
+
 ### 6. Things Argo installs onto the nodes themselves
 
 You don't do these by hand, but they change the hosts, so they're listed here for recovery:

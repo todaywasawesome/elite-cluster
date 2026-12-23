@@ -13,8 +13,6 @@ spec:
     path: user/manifests/valheim/elite-cluster
     repoURL: 'https://github.com/todaywasawesome/elite-cluster'
     targetRevision: HEAD
-    plugin: 
-      name: kustomize-build-with-helm
   project: elite-cluster
   syncPolicy:
     automated:

@@ -1,29 +1,24 @@
+# Clusterplex: Plex Media Server plus transcode workers that use the Intel GPU.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: plex
-  codefresh.io/product: plex
+  namespace: argocd
   finalizers:
-    - resources-finalizer.argocd.argoproj.io
+  - resources-finalizer.argocd.argoproj.io
 spec:
-  destination:
-    namespace: plex-system
-    server: 'https://kubernetes.default.svc'
-  source:
-    path: user/manifests/plex/elite-cluster
-    repoURL: 'https://github.com/todaywasawesome/elite-cluster'
-    targetRevision: HEAD
-    plugin: 
-      name: kustomize-build-with-helm
   project: elite-cluster
-  # Sync each new commit. No prune or selfHeal, so nothing is deleted and changes
-  # made by hand aren't reverted.
+  source:
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
+    targetRevision: HEAD
+    path: user/manifests/plex/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: plex-system
   syncPolicy:
-    automated: {}
-  # syncPolicy:
-  #   automated:
-  #     prune: true
-  #     selfHeal: true
-  #   syncOptions:
-  #     - CreateNamespace=true
-  #     - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

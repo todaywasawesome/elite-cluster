@@ -2,24 +2,22 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: cert-manager
+  namespace: argocd
   finalizers:
-    - resources-finalizer.argocd.argoproj.io
+  - resources-finalizer.argocd.argoproj.io
 spec:
-  destination:
-    name: ''
-    namespace: kube-system
-    server: 'https://kubernetes.default.svc'
-  source:
-    path: user/manifests/cert-manager/elite-cluster
-    repoURL: 'https://github.com/todaywasawesome/elite-cluster'
-    targetRevision: HEAD
-    plugin: 
-      name: kustomize-build-with-helm
   project: elite-cluster
+  source:
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
+    targetRevision: HEAD
+    path: user/manifests/cert-manager/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
+    - CreateNamespace=true
+    - ServerSideApply=true

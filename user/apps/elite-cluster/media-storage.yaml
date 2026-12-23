@@ -1,0 +1,26 @@
+# NFS volumes shared by the media apps (radarr, sonarr, sabnzbd, audiobookshelf).
+# The PVs and PVCs are marked Prune=false,Delete=false: removing them from git or deleting
+# this app never deletes them.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: media-storage
+  namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: elite-cluster
+  source:
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
+    targetRevision: HEAD
+    path: user/manifests/media-storage/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

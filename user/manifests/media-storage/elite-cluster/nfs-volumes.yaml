@@ -1,0 +1,82 @@
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media
+  labels:
+    app: media
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 7000Gi
+  claimRef:
+    name: media
+    namespace: default
+  nfs:
+    path: /mnt/Media/kube/Media
+    server: 10.0.0.75
+  persistentVolumeReclaimPolicy: Retain
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 7000Gi
+  selector:
+    matchLabels:
+      app: media
+  storageClassName: ""
+  volumeMode: Filesystem
+  volumeName: media
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: download
+  labels:
+    app: download
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 7000Gi
+  claimRef:
+    name: download
+    namespace: default
+  nfs:
+    path: /mnt/Media/kube/Media
+    server: 10.0.0.75
+  persistentVolumeReclaimPolicy: Retain
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: download
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 7000Gi
+  selector:
+    matchLabels:
+      app: download
+  storageClassName: ""
+  volumeMode: Filesystem
+  volumeName: download

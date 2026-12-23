@@ -1,23 +1,25 @@
 # Kata Containers: pods with runtimeClassName "kata" run in their own lightweight VM.
+# The finalizer makes deleting the app run the chart's uninstall hooks on the nodes.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: kata-containers
   namespace: argocd
-  # Cascading delete, so deleting the app runs the chart's uninstall hooks on the nodes.
   finalizers:
-    - resources-finalizer.argocd.argoproj.io
+  - resources-finalizer.argocd.argoproj.io
 spec:
-  destination:
-    namespace: kata-system
-    server: https://kubernetes.default.svc
-  project: default
+  project: elite-cluster
   source:
-    repoURL: 'https://github.com/todaywasawesome/elite-cluster'
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
     targetRevision: HEAD
     path: user/manifests/kata-containers/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kata-system
   syncPolicy:
-    automated: {}
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
     - CreateNamespace=true
     - ServerSideApply=true

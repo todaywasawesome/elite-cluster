@@ -6,17 +6,21 @@ kind: Application
 metadata:
   name: clarastack-ci
   namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
 spec:
-  destination:
-    namespace: clarastack-ci
-    server: https://kubernetes.default.svc
-  project: default
+  project: elite-cluster
   source:
-    repoURL: 'https://github.com/todaywasawesome/elite-cluster'
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
     targetRevision: HEAD
     path: user/manifests/clarastack-ci/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: clarastack-ci
   syncPolicy:
-    automated: {}
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
     - CreateNamespace=true
     - ServerSideApply=true

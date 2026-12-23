@@ -1,0 +1,25 @@
+# Octopus Kubernetes agent. Parked here until the cutover in
+# user/manifests/octopus-agent/elite-cluster/README.md is done.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: octopus-agent
+  namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: elite-cluster
+  source:
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
+    targetRevision: HEAD
+    path: user/manifests/octopus-agent/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: octopus-agent-elite-cluster
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

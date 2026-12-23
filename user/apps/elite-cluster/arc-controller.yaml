@@ -4,17 +4,21 @@ kind: Application
 metadata:
   name: arc-controller
   namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
 spec:
-  destination:
-    namespace: arc-systems
-    server: https://kubernetes.default.svc
-  project: default
+  project: elite-cluster
   source:
-    repoURL: 'https://github.com/todaywasawesome/elite-cluster'
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
     targetRevision: HEAD
     path: user/manifests/arc-controller/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: arc-systems
   syncPolicy:
-    automated: {}
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
     - CreateNamespace=true
     - ServerSideApply=true
