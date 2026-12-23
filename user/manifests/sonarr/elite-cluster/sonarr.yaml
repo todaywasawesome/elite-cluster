@@ -21,7 +21,7 @@
      spec:
       containers:
          - name: sonarr
-           image: linuxserver/sonarr:4.0.20@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c
+           image: linuxserver/sonarr:4.0.20@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
            imagePullPolicy: Always
            ports:
              - containerPort: 8989
