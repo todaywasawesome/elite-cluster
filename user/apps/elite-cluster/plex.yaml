@@ -16,6 +16,10 @@ spec:
     plugin: 
       name: kustomize-build-with-helm
   project: elite-cluster
+  # Sync each new commit. No prune or selfHeal, so nothing is deleted and changes
+  # made by hand aren't reverted.
+  syncPolicy:
+    automated: {}
   # syncPolicy:
   #   automated:
   #     prune: true
