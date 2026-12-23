@@ -373,7 +373,8 @@ spec:
           mountPath: /configtemp
         resources:              # adapt requests and limits to your needs
           requests:
-            cpu: 500m
+            # Idle unless transcoding; no CPU limit, so they still use spare CPU.
+            cpu: 100m
             memory: 1Gi
           limits:
             gpu.intel.com/i915: 1

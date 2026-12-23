@@ -5,6 +5,22 @@ resources:
   - ../base/
 
 patches:
+# Scaled to 0 while unused (2026-12-23); the PVCs and data stay. Delete these two
+# patches to bring it back.
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: speedtest-tracker
+    spec:
+      replicas: 0
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: postgres
+    spec:
+      replicas: 0
 - patch: |-
     apiVersion: apps/v1
     kind: Deployment
