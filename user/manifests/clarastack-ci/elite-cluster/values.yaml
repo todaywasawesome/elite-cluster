@@ -42,7 +42,8 @@ gha-runner-scale-set:
             drop: ["ALL"]
         resources:
           requests:
-            cpu: "2"
+            # 1.5 + the 250m Kata overhead fits a 4-CPU node; the limit lets jobs burst to 3.
+            cpu: 1500m
             memory: 6Gi
             ephemeral-storage: 20Gi
           limits:

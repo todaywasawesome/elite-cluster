@@ -27,7 +27,7 @@
              - containerPort: 8989
            resources:
              requests:
-               cpu: "1000m"
+               cpu: "500m"
                memory: "512Mi"
            volumeMounts:
              - mountPath: /config
