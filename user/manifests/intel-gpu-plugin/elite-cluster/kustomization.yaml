@@ -3,4 +3,4 @@ kind: Kustomization
 namespace: intel-gpu-plugin
 
 resources:
-- https://github.com/intel/intel-device-plugins-for-kubernetes/deployments/gpu_plugin?ref=v0.37.3
+- https://github.com/intel/intel-device-plugins-for-kubernetes//deployments/gpu_plugin?ref=v0.37.3

@@ -103,6 +103,15 @@ Every Application has the same shape: project `elite-cluster`, the resources fin
 automated sync with prune and selfHeal, `CreateNamespace=true` and `ServerSideApply=true`.
 Copy an existing one to add an app.
 
+Upstream manifests come in by release tag, never by branch or release-asset URL:
+
+- A remote Kustomize base is a git ref to the tag:
+  `https://github.com/<org>/<repo>//<path>?ref=<tag>`.
+- If upstream has no kustomization to point at but publishes a Helm chart, use the chart
+  (umbrella chart or `helmCharts`), as cert-manager does.
+- Last resort, for a single file with neither: the file from the tag on
+  `raw.githubusercontent.com` (system-upgrade-controller's Plan CRD).
+
 Volumes that hold data Argo must never delete (the NFS media shares, the *arr config
 volumes) carry `argocd.argoproj.io/sync-options: Prune=false,Delete=false`.
 

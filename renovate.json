@@ -35,14 +35,14 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Manifests installed from GitHub release assets (cert-manager, system-upgrade-controller, ...)",
+      "description": "Single files pulled from a GitHub repo at a tag, where there's no kustomization to use as a git-ref base (system-upgrade-controller's Plan CRD)",
       "managerFilePatterns": [
         "/^user/manifests/.+/kustomization\\.ya?ml$/"
       ],
       "matchStrings": [
-        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/"
+        "https://raw\\.githubusercontent\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/(?<currentValue>v[^/\\s]+)/"
       ],
-      "datasourceTemplate": "github-releases"
+      "datasourceTemplate": "github-tags"
     },
     {
       "customType": "regex",
