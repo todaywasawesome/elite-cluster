@@ -11,5 +11,4 @@ resources:
 
 images:
 - name: rancher/system-upgrade-controller
-  newTag: v0.21.1
-  digest: sha256:14636476f2801b9b6556dd4942f3e2371e8ac9e2b33986d5a59b742bc35f5152
+  newTag: v0.21.1@sha256:14636476f2801b9b6556dd4942f3e2371e8ac9e2b33986d5a59b742bc35f5152

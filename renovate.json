@@ -1,0 +1,139 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Chart and image updates for elite-cluster. See README, 'Automated updates'.",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    ":dependencyDashboard"
+  ],
+  "timezone": "America/Denver",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 4,
+  "ignorePaths": [
+    "apps/**",
+    "clusters/**",
+    "user/apps/notdeployed/**",
+    "user/manifests/danswer/**",
+    "user/manifests/k8s-agent-sandbox/**",
+    "user/manifests/openclaw/**",
+    "user/manifests/postgres-operator/**",
+    "user/manifests/speedtest-tracker/**",
+    "user/manifests/valheim/**"
+  ],
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^user/manifests/.+\\.ya?ml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Manifests installed from GitHub release assets (cert-manager, system-upgrade-controller, ...)",
+      "managerFilePatterns": [
+        "/^user/manifests/.+/kustomization\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "kata-deploy chart values: 'reference: image@sha256:...  # version'",
+      "managerFilePatterns": [
+        "/^user/manifests/kata-containers/.+/values\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "reference: (?<depName>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)\\s+#\\s*(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "docker",
+      "autoReplaceStringTemplate": "reference: {{{depName}}}@{{{newDigest}}}  # {{{newValue}}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Minor, patch and digest updates merge themselves once checks pass",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Major updates wait for a human",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "labels": [
+        "major"
+      ]
+    },
+    {
+      "description": "Updates that restart k3s on the nodes, touch storage, or upgrade Argo CD itself always wait for a human",
+      "matchFileNames": [
+        "bootstrap/**",
+        "user/manifests/kata-containers/**",
+        "user/manifests/longhorn/**",
+        "user/manifests/system-upgrade-controller/**"
+      ],
+      "automerge": false,
+      "labels": [
+        "needs-review"
+      ]
+    },
+    {
+      "description": "Kata: chart and its images move together",
+      "matchFileNames": [
+        "user/manifests/kata-containers/**"
+      ],
+      "groupName": "kata-containers"
+    },
+    {
+      "description": "system-upgrade-controller: release manifests and the pinned image move together",
+      "matchPackageNames": [
+        "rancher/system-upgrade-controller"
+      ],
+      "groupName": "system-upgrade-controller"
+    },
+    {
+      "description": "Clusterplex: Plex server and workers on the same version",
+      "matchPackageNames": [
+        "linuxserver/plex"
+      ],
+      "groupName": "plex"
+    },
+    {
+      "description": "linuxserver.io build tags like 7.0.3.10918-ls331",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "linuxserver/radarr"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "Clarastack runner image is built and bumped by the controlplane repo",
+      "matchPackageNames": [
+        "ghcr.io/clarastack-com/ci-runner-linux"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Plans give the k3s-upgrade image no tag: system-upgrade-controller adds the version from the channel. Never pin it.",
+      "matchPackageNames": [
+        "rancher/k3s-upgrade"
+      ],
+      "enabled": false
+    }
+  ]
+}
