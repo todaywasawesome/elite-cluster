@@ -1,0 +1,7 @@
+# Matches upstream's static cert-manager.yaml.
+crds:
+  enabled: true
+fullnameOverride: cert-manager
+# A post-install hook; Argo would run it on every sync. The static manifest omits it.
+startupapicheck:
+  enabled: false

@@ -10,7 +10,7 @@ data:
   TZ: America/Denver
   PGID: '1000'
   PUID: '1000'
-  DOCKER_MODS: 'ghcr.io/pabloromeo/clusterplex_dockermod:latest'
+  DOCKER_MODS: 'ghcr.io/pabloromeo/clusterplex_dockermod:1.4.16@sha256:4cc23e80b6e126ac4b839672945b4a4c153f74215536e85e6309f8592b49f8e7'
   ORCHESTRATOR_URL: 'http://clusterplex-orchestrator:3500'
   PMS_SERVICE: "clusterplex-pms"
   PMS_PORT: "32400"
@@ -44,7 +44,7 @@ data:
   TZ: America/Denver
   PGID: '1000'
   PUID: '1000'
-  DOCKER_MODS: 'ghcr.io/pabloromeo/clusterplex_worker_dockermod:latest'
+  DOCKER_MODS: 'ghcr.io/pabloromeo/clusterplex_worker_dockermod:1.4.16@sha256:be639d9631fb3beb8d86a26ac924bf532a829def21b02929b97379d714acf252'
   ORCHESTRATOR_URL: 'http://clusterplex-orchestrator:3500'
   LISTENING_PORT: '3501'
   STAT_CPU_INTERVAL: '10000'
@@ -154,7 +154,7 @@ spec:
             weight: 100
       containers:
       - name: plex
-        image: linuxserver/plex:1.43.3
+        image: linuxserver/plex:1.43.3@sha256:d8b3417b9173bab8bb79b167119b6b69a85558f2127e7fa810a045654e3dbe7f
         startupProbe:
           httpGet:
             path: /identity
@@ -252,7 +252,7 @@ spec:
     spec:
       containers:
       - name: plex
-        image: pabloromeo/clusterplex_orchestrator:1.4.16
+        image: pabloromeo/clusterplex_orchestrator:1.4.16@sha256:0fe80de2d22cf62cc180a7f19b30956eaaf35512c3b78608168e483004dde99f
         startupProbe:
           httpGet:
             path: /health
@@ -337,7 +337,7 @@ spec:
             weight: 50
       containers:
       - name: plex-worker
-        image: linuxserver/plex:1.43.3
+        image: linuxserver/plex:1.43.3@sha256:d8b3417b9173bab8bb79b167119b6b69a85558f2127e7fa810a045654e3dbe7f
         startupProbe:
           httpGet:
             path: /health

@@ -103,6 +103,15 @@ Every Application has the same shape: project `elite-cluster`, the resources fin
 automated sync with prune and selfHeal, `CreateNamespace=true` and `ServerSideApply=true`.
 Copy an existing one to add an app.
 
+Upstream manifests come in by release tag, never by branch or release-asset URL:
+
+- A remote Kustomize base is a git ref to the tag:
+  `https://github.com/<org>/<repo>//<path>?ref=<tag>`.
+- If upstream has no kustomization to point at but publishes a Helm chart, use the chart
+  (umbrella chart or `helmCharts`), as cert-manager does.
+- Last resort, for a single file with neither: the file from the tag on
+  `raw.githubusercontent.com` (system-upgrade-controller's Plan CRD).
+
 Volumes that hold data Argo must never delete (the NFS media shares, the *arr config
 volumes) carry `argocd.argoproj.io/sync-options: Prune=false,Delete=false`.
 
@@ -124,13 +133,18 @@ upstream manifests current. Every update is a commit on `main`, made by merging 
 - Major updates, and anything in kata-containers, longhorn, system-upgrade-controller or the
   Argo CD bootstrap, open a PR and wait for you. Kata's install hook restarts k3s on every node
   each time that app syncs.
+- Nothing floats: every image in this repo is `tag@sha256:digest` (including the Plex
+  `DOCKER_MODS`), Argo CD is installed from a release tag rather than its `stable` branch,
+  k3s is an exact version, and CI pins its actions by commit and its tools by version
+  (helm and kustomize match the ones bundled in the pinned Argo CD; bump them with it).
+  Images that charts choose come from the pinned chart version.
 - Not updated: apps in `notdeployed`, the `apps/` and `clusters/` folders, the Clarastack runner
-  image (bumped by its own repo) and `rancher/k3s-upgrade` (versioned by the upgrade channel).
+  image (bumped by its own repo) and `rancher/k3s-upgrade` (its tag comes from the Plan `version`).
 
 ### 6. Things Argo installs onto the nodes themselves
 
 You don't do these by hand, but they change the hosts, so they're listed here for recovery:
 
-- **system-upgrade-controller** (`user/manifests/system-upgrade-controller`) upgrades k3s on the `v1.36` channel, Sundays 02:00-05:00 America/Denver. It upgrades elite1 first, then the agents one at a time, cordoning each node but not draining it. To move to a new minor version, change the channel URL in `plans.yaml`.
+- **system-upgrade-controller** (`user/manifests/system-upgrade-controller`) upgrades k3s to the exact `version` in `plans.yaml`, Sundays 02:00-05:00 America/Denver. It upgrades elite1 first, then the agents one at a time, cordoning each node but not draining it. Renovate bumps that version: patch releases merge themselves after 3 days, a new minor waits for review.
 - **Kata Containers** (`user/manifests/kata-containers`): kata-deploy job mode installs to `/opt/kata` and adds a containerd drop-in that k3s imports. It also records the kernel modules it needs under `/etc/modules-load.d`, and labels each node `katacontainers.io/kata-runtime=true`. Deleting the Argo app runs the uninstall on every node. A node added later gets Kata on the next sync of that app.
   - Check: `kubectl get nodes -L katacontainers.io/kata-runtime`.

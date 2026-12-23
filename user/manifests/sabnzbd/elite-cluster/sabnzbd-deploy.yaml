@@ -31,7 +31,7 @@ spec:
           value: "1002"
         - name: TZ
           value: America/Denver
-        image: linuxserver/sabnzbd:5.1.3
+        image: linuxserver/sabnzbd:5.1.3@sha256:d225bbab93f54784c115a3b1d89711e469b1969c9f32aa6ebb11fb03b5804431
         imagePullPolicy: Always
         name: sabnzbd
         ports:
