@@ -1,0 +1,63 @@
+# Was the k8s-at-home tautulli chart 11.4.2 (that chart repo is archived). Same objects,
+# same selector labels, as plain manifests. No persistent volume: config resets on restart.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tautulli
+  labels:
+    app.kubernetes.io/name: tautulli
+    app.kubernetes.io/instance: tautulli
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tautulli
+      app.kubernetes.io/instance: tautulli
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tautulli
+        app.kubernetes.io/instance: tautulli
+    spec:
+      containers:
+      - name: tautulli
+        image: ghcr.io/k8s-at-home/tautulli:v2.7.7
+        env:
+        - name: TZ
+          value: America/Denver
+        ports:
+        - name: http
+          containerPort: 8181
+          protocol: TCP
+        startupProbe:
+          tcpSocket:
+            port: 8181
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          tcpSocket:
+            port: 8181
+        livenessProbe:
+          tcpSocket:
+            port: 8181
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tautulli
+  labels:
+    app.kubernetes.io/name: tautulli
+    app.kubernetes.io/instance: tautulli
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8181
+    targetPort: http
+    protocol: TCP
+  selector:
+    app.kubernetes.io/name: tautulli
+    app.kubernetes.io/instance: tautulli

@@ -1,21 +1,19 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
-- radarr.yaml
-
+  - radarr.yaml
+  - config-volume.yaml
 # patches:
 # - 
-
 patches:
-- patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: radarr-deployment
-    spec:
-      template:
-        spec:
-          containers:
-          - name: radarr
-            image: linuxserver/radarr:latest
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: radarr-deployment
+      spec:
+        template:
+          spec:
+            containers:
+            - name: radarr
+              image: linuxserver/radarr:7.0.3.10918-ls331

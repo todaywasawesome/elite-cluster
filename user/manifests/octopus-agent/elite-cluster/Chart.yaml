@@ -1,0 +1,11 @@
+apiVersion: v2
+name: octopus-agent
+description: Octopus Deploy Kubernetes agent (tentacle + Kubernetes monitor) umbrella chart
+type: application
+version: 1.0.0
+appVersion: "8.3.3359"
+
+dependencies:
+  - name: kubernetes-agent
+    version: 2.32.0
+    repository: oci://registry-1.docker.io/octopusdeploy

@@ -78,9 +78,12 @@ spec:
         namespace: '{{ destNamespace }}'
         server: '{{ destServer }}'
       ignoreDifferences:
+      # Argo CD adds pre/post-delete hook finalizers to apps whose charts have delete
+      # hooks (kata-containers, longhorn). Without this the parent app never stays synced.
       - group: argoproj.io
         jsonPointers:
         - /status
+        - /metadata/finalizers
         kind: Application
       project: elite-cluster
       source:
@@ -92,4 +95,6 @@ spec:
           allowEmpty: true
           prune: true
           selfHeal: true
+        syncOptions:
+        - RespectIgnoreDifferences=true
 status: {}

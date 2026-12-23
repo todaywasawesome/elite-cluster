@@ -1,22 +1,24 @@
+# system-upgrade-controller and the Plans that keep k3s current.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: system-upgrade-controller
+  namespace: argocd
   finalizers:
-    - resources-finalizer.argocd.argoproj.io
+  - resources-finalizer.argocd.argoproj.io
 spec:
-  destination:
-    namespace: system-upgrade
-    server: 'https://kubernetes.default.svc'
-  source:
-    path: user/manifests/system-upgrade-controller/elite-cluster
-    repoURL: 'https://github.com/todaywasawesome/elite-cluster'
-    targetRevision: HEAD
   project: elite-cluster
+  source:
+    repoURL: https://github.com/todaywasawesome/elite-cluster.git
+    targetRevision: HEAD
+    path: user/manifests/system-upgrade-controller/elite-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: system-upgrade
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
+    - CreateNamespace=true
+    - ServerSideApply=true

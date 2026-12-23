@@ -1,0 +1,27 @@
+# Same settings as the Helm release "elite-cluster" installed by hand on 2025-10-28,
+# with the tokens moved out of values into 1Password (templates/external-secret.yaml).
+kubernetes-agent:
+  agent:
+    acceptEula: "Y"
+    name: elite-cluster
+    serverUrl: https://todaywasawesome.octopus.app/
+    serverCommsAddresses:
+      - https://polling.todaywasawesome.octopus.app/
+    space: Default
+    bearerTokenSecretName: octopus-agent-tokens   # key: bearer-token
+    deploymentTarget:
+      enabled: true
+      initial:
+        environments: [production]
+        tags: [prod]
+  kubernetesMonitor:
+    enabled: true
+    monitor:
+      serverGrpcUrl: grpc://todaywasawesome.octopus.app:8443
+    registration:
+      machineName: elite-cluster
+      serverApiUrl: https://todaywasawesome.octopus.app/
+      spaceId: Spaces-1
+      serverAccessTokenSecretName: octopus-agent-tokens   # key: SERVER_ACCESS_TOKEN
+  persistence:
+    storageClassName: longhorn

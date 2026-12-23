@@ -1,12 +1,17 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+
+resources:
+- github.com/argoproj-labs/argocd-autopilot/manifests/base?ref=v0.4.20
+
 configMapGenerator:
 - name: argocd-cm
   behavior: merge
-  # files:
-  # - kustomize-buildoptions.yaml
   literals:
   - "accounts.admin=apiKey, login"
   - "accounts.admin.enabled='true'"
+  # Lets Kustomize apps use helmCharts (longhorn).
   - "kustomize.buildOptions=--enable-helm"
   - "application.resourceTrackingMethod=annotation+label"
   - |
@@ -17,29 +22,6 @@ configMapGenerator:
       usernameSecret:
         key: git_username
         name: autopilot-secret
-  - |
-    configManagementPlugins=- name: kustomize-build-with-helm
-      init:
-        command: ["/bin/sh", "-c"]
-        args: ["helm dependency build"]
-      generate:
-        command: [ "sh", "-c" ]
-        args: [ "kustomize build --enable-helm" ]
-kind: Kustomization
-namespace: argocd
-resources:
-- github.com/argoproj-labs/argocd-autopilot/manifests/base?ref=v0.4.20
-- kustomize-with-helm.yaml
+
 patches:
 - path: exposeservice.yaml
-- path: kustomize-with-helm.sidecar.yaml
-# - target:
-#     kind: Depoyment
-#     name: argocd
-#   patch: |
-#     - op: add
-#       path: 
-
-# - exposeservice.yaml
-# generators:
-# - kustomize-buildoptions.yaml
