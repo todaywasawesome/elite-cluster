@@ -9,15 +9,28 @@ on:
 permissions:
   contents: read
 
+env:
+  # Same helm and kustomize as the repo-server of the pinned Argo CD (v3.6.7), so this
+  # renders exactly what Argo renders. Bump them together with Argo CD.
+  HELM_VERSION: v4.3.3
+  KUSTOMIZE_VERSION: 5.8.3
+  # renovate: datasource=github-releases depName=yannh/kubeconform
+  KUBECONFORM_VERSION: v0.8.0
+
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
-      - uses: imranismail/setup-kustomize@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - uses: imranismail/setup-kustomize@2ba527d4d055ab63514ba50a99456fc35684947f # v2.1.0
+        with:
+          kustomize-version: ${{ env.KUSTOMIZE_VERSION }}
       - name: Install kubeconform
         run: |
-          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin kubeconform
+      - run: helm version --short && kustomize version && kubeconform -v
       - run: .github/scripts/render-apps.sh

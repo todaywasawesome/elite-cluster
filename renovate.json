@@ -4,7 +4,9 @@
   "extends": [
     "config:recommended",
     "docker:pinDigests",
-    ":dependencyDashboard"
+    ":dependencyDashboard",
+    "helpers:pinGitHubActionDigests",
+    "customManagers:githubActionsVersions"
   ],
   "timezone": "America/Denver",
   "minimumReleaseAge": "3 days",
@@ -53,6 +55,41 @@
       ],
       "datasourceTemplate": "docker",
       "autoReplaceStringTemplate": "reference: {{{depName}}}@{{{newDigest}}}  # {{{newValue}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Argo CD install manifest, pinned to a release tag",
+      "managerFilePatterns": [
+        "/^bootstrap/argo-cd/kustomization\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "https://raw\\.githubusercontent\\.com/(?<depName>argoproj/argo-cd)/(?<currentValue>v[^/\\s]+)/manifests/"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "linuxserver.io DOCKER_MODS: 'image:tag@sha256:...'",
+      "managerFilePatterns": [
+        "/^user/manifests/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "DOCKER_MODS: '(?<depName>[^:'\\s]+):(?<currentValue>[^@'\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)'"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "k3s version in the system-upgrade-controller Plans",
+      "managerFilePatterns": [
+        "/^user/manifests/system-upgrade-controller/.+/plans\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "version: (?<currentValue>v\\d+\\.\\d+\\.\\d+\\+k3s\\d+)"
+      ],
+      "depNameTemplate": "k3s-io/k3s",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$"
     }
   ],
   "packageRules": [
@@ -134,6 +171,31 @@
         "rancher/k3s-upgrade"
       ],
       "enabled": false
+    },
+    {
+      "description": "Clusterplex: orchestrator and both Plex mods on the same version",
+      "matchPackageNames": [
+        "pabloromeo/clusterplex_orchestrator",
+        "ghcr.io/pabloromeo/clusterplex_dockermod",
+        "ghcr.io/pabloromeo/clusterplex_worker_dockermod"
+      ],
+      "groupName": "clusterplex"
+    },
+    {
+      "description": "k3s patch releases merge themselves (applied Sundays 02:00-05:00, one node at a time); a new minor waits for review",
+      "matchPackageNames": [
+        "k3s-io/k3s"
+      ],
+      "groupName": "k3s"
+    },
+    {
+      "matchPackageNames": [
+        "k3s-io/k3s"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
     }
   ]
 }
