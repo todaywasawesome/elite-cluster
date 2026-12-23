@@ -110,6 +110,23 @@ Apps that aren't in use live in `user/apps/notdeployed/`, which Argo doesn't wat
 manifests stay in `user/manifests/`. Moving an Application file there deletes the app and
 everything it created, PVCs included; moving it back reinstalls it.
 
+## Automated updates
+
+[Renovate](https://docs.renovatebot.com/) (config: `renovate.json`) keeps charts, images and
+upstream manifests current. Every update is a commit on `main`, made by merging a Renovate PR.
+
+- Updates are held until the release is 3 days old. If the registry doesn't say when an image
+  was published, the update waits on the Dependency Dashboard issue for you to approve.
+- Images are pinned as `tag@sha256:digest`, so the tag says what's running and the digest is what
+  nodes actually pull (which also makes Spegel's peer-to-peer sharing safe).
+- Minor, patch and digest updates merge themselves once the `validate` workflow passes. That
+  workflow renders every deployed app (`.github/scripts/render-apps.sh`) and checks the output.
+- Major updates, and anything in kata-containers, longhorn, system-upgrade-controller or the
+  Argo CD bootstrap, open a PR and wait for you. Kata's install hook restarts k3s on every node
+  each time that app syncs.
+- Not updated: apps in `notdeployed`, the `apps/` and `clusters/` folders, the Clarastack runner
+  image (bumped by its own repo) and `rancher/k3s-upgrade` (versioned by the upgrade channel).
+
 ### 6. Things Argo installs onto the nodes themselves
 
 You don't do these by hand, but they change the hosts, so they're listed here for recovery:

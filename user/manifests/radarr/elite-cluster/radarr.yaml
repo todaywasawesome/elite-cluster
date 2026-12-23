@@ -20,7 +20,7 @@
      spec:
       containers:
          - name: radarr
-           image: linuxserver/radarr
+           image: linuxserver/radarr:7.0.3.10918-ls331
            imagePullPolicy: Always
            ports:
              - containerPort: 7878
