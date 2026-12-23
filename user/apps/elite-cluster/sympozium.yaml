@@ -12,9 +12,10 @@ spec:
   source:
     path: charts/sympozium
     repoURL: https://github.com/AlexsJones/sympozium.git
-    # Pinned to the revision last synced (2026-05-21) so scaling down doesn't also
-    # pull in upstream changes.
-    targetRevision: 03899b0ac6c2d7d2e5ebf7461fdeaed44bd5a698
+    # Pinned to v0.10.34, the version actually running (its CRDs are the ones on the
+    # cluster). Newer chart revisions add CR fields the old CRDs reject, which breaks
+    # Argo's diff, and would upgrade every image.
+    targetRevision: 512cb313cad53128b3a31928bf9ace1abce04fc0
     helm:
       # Scaled to 0 while unused (2026-12-23). Remove this block to bring it back.
       valuesObject:
@@ -24,7 +25,6 @@ spec:
         nats: {enabled: false}
         nodeProbe: {enabled: false}
         llmfit: {daemonset: {enabled: false}}
-        llmfit-dra: {enabled: false}
         observability: {enabled: false}
         defaultMcpServers: {enabled: false}
   syncPolicy:
