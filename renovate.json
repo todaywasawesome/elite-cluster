@@ -58,17 +58,6 @@
     },
     {
       "customType": "regex",
-      "description": "Argo CD install manifest, pinned to a release tag",
-      "managerFilePatterns": [
-        "/^bootstrap/argo-cd/kustomization\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "https://raw\\.githubusercontent\\.com/(?<depName>argoproj/argo-cd)/(?<currentValue>v[^/\\s]+)/manifests/"
-      ],
-      "datasourceTemplate": "github-releases"
-    },
-    {
-      "customType": "regex",
       "description": "linuxserver.io DOCKER_MODS: 'image:tag@sha256:...'",
       "managerFilePatterns": [
         "/^user/manifests/.+\\.ya?ml$/"
