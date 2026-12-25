@@ -154,7 +154,7 @@ spec:
             weight: 100
       containers:
       - name: plex
-        image: linuxserver/plex:1.43.5@sha256:e9a7eb6f771e25099d09a6f8fbdbcc6fe0a1366287236685f3256c2e9304d73f
+        image: linuxserver/plex:1.43.6@sha256:67a0607a3f48c68bc88d6be7973b23cda4ee83abea72b62e9a234c9e14d6b0df
         startupProbe:
           httpGet:
             path: /identity
@@ -337,7 +337,7 @@ spec:
             weight: 50
       containers:
       - name: plex-worker
-        image: linuxserver/plex:1.43.5@sha256:e9a7eb6f771e25099d09a6f8fbdbcc6fe0a1366287236685f3256c2e9304d73f
+        image: linuxserver/plex:1.43.6@sha256:67a0607a3f48c68bc88d6be7973b23cda4ee83abea72b62e9a234c9e14d6b0df
         startupProbe:
           httpGet:
             path: /health
