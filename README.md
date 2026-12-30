@@ -91,7 +91,7 @@ External Secrets (ClusterSecretStore `k8s`, vault `elite-cluster`).
 | Secret | Namespace | What |
 |---|---|---|
 | `autopilot-secret` | argocd | GitHub user and token for argocd-autopilot (`git_username`, `git_token`) |
-| `op-credentials` | external-secrets | 1Password Connect server credentials (`1password-credentials.json`) |
+| `op-credentials` | external-secrets | 1Password Connect server credentials: the raw `1password-credentials.json`, not base64-encoded (`kubectl create secret generic op-credentials --from-file=1password-credentials.json`). Connect 1.8.5+ can't read a base64-encoded file. |
 | `onepassword-connect-token` | external-secrets | Connect API token (`token`) that External Secrets uses |
 
 ## Apps
@@ -130,8 +130,8 @@ upstream manifests current. Every update is a commit on `main`, made by merging 
   nodes actually pull (which also makes Spegel's peer-to-peer sharing safe).
 - Minor, patch and digest updates merge themselves once the `validate` workflow passes. That
   workflow renders every deployed app (`.github/scripts/render-apps.sh`) and checks the output.
-- Major updates, and anything in kata-containers, longhorn, system-upgrade-controller or the
-  Argo CD bootstrap, open a PR and wait for you. Kata's install hook restarts k3s on every node
+- Major updates, and anything in kata-containers, longhorn, system-upgrade-controller,
+  external-secrets (ESO and 1Password Connect) or the Argo CD bootstrap, open a PR and wait for you. Kata's install hook restarts k3s on every node
   each time that app syncs.
 - Nothing floats: every image in this repo is `tag@sha256:digest` (including the Plex
   `DOCKER_MODS`), Argo CD is installed from a release tag rather than its `stable` branch,
