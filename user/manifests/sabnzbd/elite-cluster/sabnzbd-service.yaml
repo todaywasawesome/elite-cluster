@@ -3,7 +3,6 @@ kind: Service
 metadata:
   annotations:
     metallb.io/ip-allocated-from-pool: default
-    metallb.universe.tf/ip-allocated-from-pool: default
   name: sabnzbd-service
   namespace: default
 spec:
