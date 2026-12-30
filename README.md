@@ -138,6 +138,18 @@ upstream manifests current. Every update is a commit on `main`, made by merging 
   k3s is an exact version, and CI pins its actions by commit and its tools by version
   (helm and kustomize match the ones bundled in the pinned Argo CD; bump them with it).
   Images that charts choose come from the pinned chart version.
+- Merging is not deploying for the apps that disrupt the cluster. Each goes live only in its
+  own window (America/Denver), so you can merge their PRs any time:
+
+  | What | Goes live | Set by |
+  |---|---|---|
+  | k3s | Sundays 02:00-05:00, one node at a time | `window` on the Plans in `system-upgrade-controller` |
+  | Longhorn | Mon-Sat 03:00-04:00 | Argo CD sync window in `projects/elite-cluster.yaml` |
+  | Kata | Mon-Sat 04:00-05:00 | Argo CD sync window in `projects/elite-cluster.yaml` |
+
+  Outside its window the app shows OutOfSync and selfHeal is paused; Sync in the UI (or
+  `argocd app sync <app>`) still works for an urgent change. A window governs when a sync
+  starts, not when it ends. Keep new windows off each other and off Sunday 02:00-05:00.
 - Not updated: apps in `notdeployed`, the `apps/` and `clusters/` folders, the Clarastack runner
   image (bumped by its own repo) and `rancher/k3s-upgrade` (its tag comes from the Plan `version`).
 
@@ -146,5 +158,5 @@ upstream manifests current. Every update is a commit on `main`, made by merging 
 You don't do these by hand, but they change the hosts, so they're listed here for recovery:
 
 - **system-upgrade-controller** (`user/manifests/system-upgrade-controller`) upgrades k3s to the exact `version` in `plans.yaml`, Sundays 02:00-05:00 America/Denver. It upgrades elite1 first, then the agents one at a time, cordoning each node but not draining it. Renovate bumps that version: patch releases merge themselves after 3 days, a new minor waits for review.
-- **Kata Containers** (`user/manifests/kata-containers`): kata-deploy job mode installs to `/opt/kata` and adds a containerd drop-in that k3s imports. It also records the kernel modules it needs under `/etc/modules-load.d`, and labels each node `katacontainers.io/kata-runtime=true`. Deleting the Argo app runs the uninstall on every node. A node added later gets Kata on the next sync of that app.
+- **Kata Containers** (`user/manifests/kata-containers`), synced only Mon-Sat 04:00-05:00 (see Automated updates): kata-deploy job mode installs to `/opt/kata` and adds a containerd drop-in that k3s imports. It also records the kernel modules it needs under `/etc/modules-load.d`, and labels each node `katacontainers.io/kata-runtime=true`. Deleting the Argo app runs the uninstall on every node. A node added later gets Kata on the next sync of that app.
   - Check: `kubectl get nodes -L katacontainers.io/kata-runtime`.
