@@ -11,7 +11,7 @@ kind: Plan
 metadata:
   name: server-plan
 spec:
-  version: v1.36.8+k3s1
+  version: v1.37.4+k3s1
   concurrency: 1
   cordon: true
   nodeSelector:
@@ -33,7 +33,7 @@ kind: Plan
 metadata:
   name: agent-plan
 spec:
-  version: v1.36.8+k3s1
+  version: v1.37.4+k3s1
   concurrency: 1
   cordon: true
   nodeSelector:
