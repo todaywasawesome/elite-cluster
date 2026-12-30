@@ -21,6 +21,29 @@ spec:
     kind: '*'
   sourceRepos:
   - '*'
+  # Apps whose sync disrupts the cluster sync only in their own window, so merging a PR
+  # doesn't change the cluster mid-day. Each has its own hour, and none overlaps the k3s
+  # upgrade window (Sundays 02:00-05:00, set on the Plans in system-upgrade-controller).
+  # Outside its window an app shows OutOfSync and selfHeal is paused. manualSync lets you
+  # still press Sync by hand. A window only governs when a sync starts: one that runs past
+  # the hour finishes, and Longhorn's engine upgrades carry on after the app reports Healthy.
+  syncWindows:
+  # Longhorn: manager, CSI and engine upgrades.
+  - kind: allow
+    schedule: "0 3 * * 1-6"
+    duration: 1h
+    timeZone: America/Denver
+    applications:
+    - longhorn-kustomize
+    manualSync: true
+  # Kata: its install hook restarts k3s on every node each time the app syncs.
+  - kind: allow
+    schedule: "0 4 * * 1-6"
+    duration: 1h
+    timeZone: America/Denver
+    applications:
+    - kata-containers
+    manualSync: true
 status: {}
 
 ---
