@@ -7,5 +7,5 @@ appVersion: "8.3.3359"
 
 dependencies:
   - name: kubernetes-agent
-    version: 2.52.1
+    version: 4.2.2
     repository: oci://registry-1.docker.io/octopusdeploy
