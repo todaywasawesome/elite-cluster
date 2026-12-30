@@ -104,9 +104,10 @@
       ]
     },
     {
-      "description": "Updates that restart k3s on the nodes, touch storage, or upgrade Argo CD itself always wait for a human",
+      "description": "Updates that restart k3s on the nodes, touch storage or secrets, or upgrade Argo CD itself always wait for a human",
       "matchFileNames": [
         "bootstrap/**",
+        "user/manifests/external-secrets/**",
         "user/manifests/kata-containers/**",
         "user/manifests/longhorn/**",
         "user/manifests/system-upgrade-controller/**"
